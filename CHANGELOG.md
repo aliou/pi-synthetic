@@ -1,5 +1,15 @@
 # @aliou/pi-synthetic
 
+## 0.32.3
+
+### Patch Changes
+
+- dfe9a49: Sync models for offline use (when not using `PI_OFFLINE=1`, models are synced live from the provider endpoint):
+
+  - Added `hf:Amazon-FMR/Ergo` (Amazon-FMR/Ergo) with a binary thinking level map (the model card specifies fixed reasoning effort; runtime checks confirm `none` still reasons), text-only input, and Synthetic API pricing ($1/M input, $3/M output, $0.03/M cache reads).
+
+- 3e82823: Sync `syn:small:vision` with upstream: update pricing (input 0.08/M, output 0.4/M, cacheRead 0.02/M) and context window (1,024,000).
+
 ## 0.32.2
 
 ### Patch Changes
