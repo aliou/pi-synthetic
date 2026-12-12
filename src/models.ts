@@ -405,6 +405,38 @@ export const SYNTHETIC_MODELS: SyntheticModel[] = [
     contextWindow: 1024000,
     maxTokens: 65536,
   },
+  // API: hf:Amazon-FMR/Ergo → ctx=524288, out=65536
+  // The model card confirms "fixed reasoning effort": the model always
+  // reasons and effort levels barely change reasoning length (runtime check:
+  // 'none' still reasons), so it is effectively binary — map medium and hide
+  // everything else, including off. Thinking replays under the default
+  // 'reasoning' field.
+  {
+    id: "hf:Amazon-FMR/Ergo",
+    name: "Amazon-FMR/Ergo",
+    reasoning: true,
+    thinkingLevelMap: {
+      off: null,
+      minimal: null,
+      low: null,
+      medium: "medium",
+      high: null,
+      xhigh: null,
+      max: null,
+    },
+    compat: {
+      supportsReasoningEffort: true,
+    },
+    input: ["text"],
+    cost: {
+      input: 1,
+      output: 3,
+      cacheRead: 0.03,
+      cacheWrite: 0,
+    },
+    contextWindow: 524288,
+    maxTokens: 65536,
+  },
 ];
 
 export function isValidApiModel(model: unknown): model is SyntheticApiModel {
