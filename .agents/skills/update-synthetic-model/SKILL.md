@@ -278,21 +278,70 @@ Compat fields:
 
 Do not add `compat` by default.
 
-## Output expectations
+## Changeset and commit workflow
 
-When done:
+When model metadata changed:
 
-1. Ensure `src/models.ts` is updated with any new, removed, or changed models and compatibility overrides.
-2. Re-run `pnpm test -- src/models.test.ts`.
-3. If the change is user-facing, prepare a changeset per repo conventions.
-4. Check for open drift issues with `gh issue list --label model-sync --state open`.
-   If this commit resolves one, mention it in the commit message with `Fixes #N`
-   so it closes when the commit reaches `main`.
-5. Commit the model update and changeset. **Never use `--no-verify`.**
-6. If the pre-commit hooks fail (typecheck, lint, test), **stash the model changes** (`git stash`) and investigate the failing hook. Fix the underlying issue but **do not commit the fix yourself** — report the findings to the user and let them decide.
-7. Summarize what changed, including newly added, removed, or materially corrected models.
+1. Create a changeset with `pnpm changeset` or write a valid changeset manually.
+2. Use a patch bump for model syncs (additions, removals, and metadata updates).
+3. Use this changeset summary, followed by one bullet per changed model
+   (additions, removals, and notable metadata updates — even a single one
+   gets a bullet):
+
+   ```md
+   ---
+   "@aliou/pi-synthetic": patch
+   ---
+
+   Sync models for offline use (when not using `PI_OFFLINE=1`, models are synced live from the provider endpoint):
+
+   - Added `hf:Amazon-FMR/Ergo` (Amazon-FMR/Ergo) with a binary thinking level map
+   ```
+
+4. Re-run verification before committing:
+
+```bash
+pnpm test -- src/models.test.ts
+pnpm typecheck
+pnpm lint
+```
+
+5. Check `git status`.
+6. Check for open drift issues with `gh issue list --label model-sync --state open`.
+   When an open model-sync issue exists, put `Fixes #N` in the commit body
+   (never the title) so the issue closes when the commit reaches `main`.
+7. Commit with the title `chore: sync models for offline use`. When a previous
+   model-sync commit exists in the same push, amend it instead of stacking
+   commits. Example body:
+
+   ```text
+   Add the new hf:Amazon-FMR/Ergo model to SYNTHETIC_MODELS.
+
+   Fixes #170
+   ```
+
+8. Stage only relevant files, usually:
+   - `src/models.ts`
+   - `.changeset/*.md`
+
+   Never use `git add .` or `git add -A`.
+
+9. Commit. **Never use `--no-verify`.**
+10. If the pre-commit hooks fail (typecheck, lint, test), **stash the model changes** (`git stash`) and investigate the failing hook. Fix the underlying issue but **do not commit the fix yourself** — report the findings to the user and let them decide.
 
 Do not add issue-closing keywords for issues this commit does not fully resolve.
+
+Do not push.
+
+## Output expectations
+
+When done, summarize:
+
+1. Newly added models.
+2. Removed models.
+3. Corrected model fields, especially context windows, max tokens, pricing, reasoning, or input modalities.
+4. Test results.
+5. Commit hash.
 
 ## Known repo paths
 
