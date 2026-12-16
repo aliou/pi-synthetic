@@ -321,6 +321,38 @@ export const SYNTHETIC_MODELS: SyntheticModel[] = [
     contextWindow: 524288,
     maxTokens: 65536,
   },
+  // API: hf:deepseek-ai/DeepSeek-V4.1-Flash-1214 → ctx=524288, out=65536
+  // Pinned 12/14 snapshot of DeepSeek-V4.1-Flash, same behavior as the 10/17
+  // snapshot ("none" disables reasoning, vision works, high/max scale reasoning
+  // length). The API advertises reasoning efforts
+  // ["none", "low", "high", "xhigh", "max"]; map them by identity.
+  {
+    id: "hf:deepseek-ai/DeepSeek-V4.1-Flash-1214",
+    name: "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+    reasoning: true,
+    reasoningReplayField: "reasoning_content",
+    thinkingLevelMap: {
+      off: "none",
+      minimal: null,
+      low: "low",
+      medium: null,
+      high: "high",
+      xhigh: "xhigh",
+      max: "max",
+    },
+    compat: {
+      supportsReasoningEffort: true,
+    },
+    input: ["text", "image"],
+    cost: {
+      input: 0.6,
+      output: 1.2,
+      cacheRead: 0.03,
+      cacheWrite: 0,
+    },
+    contextWindow: 524288,
+    maxTokens: 65536,
+  },
   {
     id: "hf:moonshotai/Kimi-K3.1-Pro",
     name: "moonshotai/Kimi-K3.1-Pro",
