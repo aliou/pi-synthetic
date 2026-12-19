@@ -278,7 +278,7 @@ describe("Synthetic models", () => {
       },
       supported_features: ["reasoning"],
     });
-    const deepseek = "deepseek-ai/DeepSeek-V4.1-Flash-1017";
+    const deepseek = "deepseek-ai/DeepSeek-V4.1-Flash-1214";
     const glm = "zai-org/GLM-4.7-Flash";
 
     const models = buildSyntheticProviderModelsFromApi([
@@ -314,7 +314,7 @@ describe("Synthetic models", () => {
     const models = buildSyntheticProviderModelsFromStore([
       stored("syn:large:text", "reasoning_content"),
       stored("syn:small:vision"),
-      stored("hf:deepseek-ai/DeepSeek-V4.1-Flash-1017"),
+      stored("hf:deepseek-ai/DeepSeek-V4.1-Flash-1214"),
     ]);
 
     expect(models.map((m) => m.reasoningReplayField)).toEqual([

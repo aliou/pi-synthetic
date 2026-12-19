@@ -25,7 +25,7 @@ const replay = { reasoningReplayField: "reasoning_content" as const };
 
 const model: Model<"openai-completions"> = {
   ...replay,
-  id: "hf:deepseek-ai/DeepSeek-V4.1-Flash-1017",
+  id: "hf:deepseek-ai/DeepSeek-V4.1-Flash-1214",
   name: "DeepSeek Flash",
   provider: SYNTHETIC_PROVIDER_ID,
   api: "openai-completions",
