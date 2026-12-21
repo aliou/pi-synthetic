@@ -4,6 +4,7 @@ import type {
   ProviderHeaders,
   ProviderStreams,
 } from "@earendil-works/pi-ai";
+import { syntheticUtilityApiUrl } from "../client/utility-api";
 import {
   SYNTHETIC_ANTHROPIC_BASE_URL,
   SYNTHETIC_PROVIDER_ID,
@@ -30,12 +31,18 @@ const ANTHROPIC_NON_DISABLEABLE_MODELS = new Set<string>([
  * positive levels are binary here (output_config.effort is accepted but not
  * acted on), so only `off` is mapped and positive levels stay null.
  */
-export function stampModels(models: SyntheticModel[]): Model<Api>[] {
+export function stampModels(
+  models: SyntheticModel[],
+  baseUrl?: string,
+): Model<Api>[] {
+  const chatBaseUrl = baseUrl
+    ? syntheticUtilityApiUrl(baseUrl, "/anthropic")
+    : SYNTHETIC_ANTHROPIC_BASE_URL;
   return models.map((model) => ({
     ...model,
     api: "anthropic-messages" as const,
     provider: SYNTHETIC_PROVIDER_ID,
-    baseUrl: SYNTHETIC_ANTHROPIC_BASE_URL,
+    baseUrl: chatBaseUrl,
     headers: SYNTHETIC_REQUEST_HEADERS,
     thinkingLevelMap: {
       off:
@@ -81,6 +88,8 @@ export function withBearerAuth<T extends OptionsWithAuth>(
 export function createAnthropicMessagesApi(options?: {
   upstream?: ProviderStreams;
   streamSimple?: AnyStreamSimple;
+  /** Common API root; chat derives /anthropic from it. */
+  baseUrl?: string;
 }): SyntheticApiHandler {
   if (!options?.upstream) {
     throw new Error(
@@ -89,7 +98,7 @@ export function createAnthropicMessagesApi(options?: {
   }
   const streams = options.upstream;
   return {
-    stampModels,
+    stampModels: (models) => stampModels(models, options?.baseUrl),
     stream: (model, context, streamOptions) =>
       streams.stream(model, context, withBearerAuth(streamOptions) as never),
     streamSimple: (model, context, simpleOptions) =>

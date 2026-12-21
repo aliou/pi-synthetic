@@ -75,8 +75,12 @@ export default async function (pi: ExtensionAPI) {
 
     void (async () => {
       try {
-        const options = await resolveSyntheticClientOptions(config, () =>
-          getApiKey ? getApiKey() : Promise.resolve(undefined),
+        const options = await resolveSyntheticClientOptions(
+          {
+            proxyUrl: config.baseUrl,
+            proxyRequiresAuth: config.proxyRequiresAuth,
+          },
+          () => (getApiKey ? getApiKey() : Promise.resolve(undefined)),
         );
         if (!options || checkId !== quotaCheckId) return;
 
@@ -111,7 +115,7 @@ export default async function (pi: ExtensionAPI) {
   pi.events.on(SYNTHETIC_CONFIG_UPDATED_EVENT, (data: unknown) => {
     const nextConfig = (data as SyntheticConfigUpdatedPayload).config;
     const connectionChanged =
-      nextConfig.proxyUrl !== config.proxyUrl ||
+      nextConfig.baseUrl !== config.baseUrl ||
       nextConfig.proxyRequiresAuth !== config.proxyRequiresAuth;
     const becameEnabled = !config.webSearch && nextConfig.webSearch;
 

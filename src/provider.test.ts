@@ -126,6 +126,43 @@ describe("createSyntheticProvider", () => {
     }
   });
 
+  it("passes catalog routing to the model fetch with the opt-in", async () => {
+    const { provider, fetchApiModels } = createProvider({
+      providerOptions: {
+        baseUrl: "https://gw.example/synthetic",
+        proxyModelCatalog: true,
+      },
+    });
+
+    await provider.refreshModels?.(
+      createContext({ credential: { type: "api_key", key: "" } }),
+    );
+
+    expect(fetchApiModels).toHaveBeenCalledWith("", expect.anything(), {
+      baseUrl: "https://gw.example/synthetic",
+      proxyModelCatalog: true,
+    });
+  });
+
+  it("derives both chat roots from a configured baseUrl", async () => {
+    const openAi = createProvider({
+      providerOptions: { baseUrl: "https://gw.example/synthetic/" },
+    }).provider;
+    expect(openAi.getModels()[0]?.baseUrl).toBe(
+      "https://gw.example/synthetic/openai/v1",
+    );
+
+    const anthropic = createProvider({
+      providerOptions: {
+        api: "anthropic-messages",
+        baseUrl: "https://gw.example/synthetic/",
+      },
+    }).provider;
+    expect(anthropic.getModels()[0]?.baseUrl).toBe(
+      "https://gw.example/synthetic/anthropic",
+    );
+  });
+
   it("stamps refreshed models through the active handler", async () => {
     const { provider } = createProvider({
       providerOptions: { api: "anthropic-messages" },

@@ -53,9 +53,11 @@ export function registerSyntheticSettings(
       const usageStatus = tabConfig?.usageStatus ?? resolved.usageStatus;
       const fastModels = tabConfig?.fastModels ?? resolved.fastModels;
       const quotaWarnings = tabConfig?.quotaWarnings ?? resolved.quotaWarnings;
-      const proxyUrl = tabConfig?.proxyUrl ?? resolved.proxyUrl;
+      const proxyUrl = tabConfig?.baseUrl ?? resolved.baseUrl;
       const proxyRequiresAuth =
         tabConfig?.proxyRequiresAuth ?? resolved.proxyRequiresAuth;
+      const proxyModelCatalog =
+        tabConfig?.proxyModelCatalog ?? resolved.proxyModelCatalog;
 
       const sections: SettingsSection[] = [];
 
@@ -84,10 +86,10 @@ export function registerSyntheticSettings(
           label: "Connection",
           items: [
             {
-              id: "utilityApiProxy",
-              label: "Utility API Proxy",
+              id: "baseUrl",
+              label: "Base URL",
               description:
-                "Override the Synthetic quotas and web search API root. The provider endpoint is not proxied.",
+                "Override the Synthetic API root for chat (/openai/v1, /anthropic), quotas, and web search.",
               currentValue: formatSyntheticUtilityApiProxySummary({
                 proxyUrl,
                 proxyRequiresAuth,
@@ -104,21 +106,21 @@ export function registerSyntheticSettings(
                 const syncDraft = () => {
                   ctx.setDraft({
                     ...current,
-                    proxyUrl: nextProxyUrl.trim() || undefined,
+                    baseUrl: nextProxyUrl.trim() || undefined,
                     proxyRequiresAuth: nextProxyRequiresAuth,
                   });
                 };
 
                 return new SettingsDetailEditor({
-                  title: "Utility API Proxy",
+                  title: "Base URL",
                   theme: ctx.theme,
                   fields: [
                     {
-                      id: "proxyUrl.detail",
+                      id: "baseUrl.detail",
                       type: "text",
-                      label: "Proxy URL",
+                      label: "Base URL",
                       description:
-                        "Leave empty to call https://api.synthetic.new directly for quotas and web search.",
+                        "Leave empty to call https://api.synthetic.new directly. Chat uses /openai/v1 or /anthropic on this root; quotas and web search use /v2/quotas and /v2/search.",
                       getValue: () => nextProxyUrl,
                       setValue: (value) => {
                         nextProxyUrl = value;
@@ -135,7 +137,7 @@ export function registerSyntheticSettings(
                       type: "boolean",
                       label: "Requires auth",
                       description:
-                        "When disabled, quotas and web search skip the Synthetic API key check and omit Authorization. Only effective when a proxy URL is set.",
+                        "When disabled, quotas and web search skip the Synthetic API key check and omit Authorization. Only effective when a base URL is set.",
                       getValue: () =>
                         hasSyntheticUtilityApiProxy({
                           proxyUrl: nextProxyUrl,
@@ -164,6 +166,14 @@ export function registerSyntheticSettings(
                     }),
                 });
               },
+            },
+            {
+              id: "proxyModelCatalog",
+              label: "Proxy Model Catalog",
+              description:
+                "Fetch the model catalog through the configured base URL (/openai/v1/models) instead of directly. Requires a base URL. Applies after /reload.",
+              currentValue: proxyModelCatalog ? "enabled" : "disabled",
+              values: ["enabled", "disabled"],
             },
           ],
         },
@@ -248,6 +258,8 @@ export function registerSyntheticSettings(
           return { ...config, usageStatus: enabled };
         case "quotaWarnings":
           return { ...config, quotaWarnings: enabled };
+        case "proxyModelCatalog":
+          return { ...config, proxyModelCatalog: enabled };
         default:
           return null;
       }

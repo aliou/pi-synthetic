@@ -9,6 +9,9 @@ export interface SyntheticClientOptions {
   apiKey?: string;
   proxyUrl?: string;
   requiresAuth?: boolean;
+  /** Common API root; used for model-catalog refresh when proxyModelCatalog is set. */
+  baseUrl?: string;
+  proxyModelCatalog?: boolean;
 }
 
 export interface SyntheticClientRequestOptions {

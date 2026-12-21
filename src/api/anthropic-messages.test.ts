@@ -57,6 +57,14 @@ describe("stamping", () => {
     }
   });
 
+  it("derives the chat root from a configured baseUrl", () => {
+    const stamped = createHandler({
+      baseUrl: "https://gw.example/synthetic/",
+    }).stampModels([baseModel]);
+    // The Anthropic SDK appends /v1/messages itself.
+    expect(stamped[0].baseUrl).toBe("https://gw.example/synthetic/anthropic");
+  });
+
   it("keeps stock anthropic reasoning semantics without adaptive forcing", () => {
     for (const model of stamped) {
       const compat = model.compat as Record<string, unknown>;

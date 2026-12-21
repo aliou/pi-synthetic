@@ -66,8 +66,12 @@ export const syntheticWebSearchTool = defineTool({
       );
     }
 
-    const clientOptions = await resolveSyntheticClientOptions(config, () =>
-      ctx.modelRegistry.getApiKeyForProvider("synthetic"),
+    const clientOptions = await resolveSyntheticClientOptions(
+      {
+        proxyUrl: config.baseUrl,
+        proxyRequiresAuth: config.proxyRequiresAuth,
+      },
+      () => ctx.modelRegistry.getApiKeyForProvider("synthetic"),
     );
     if (!clientOptions) {
       throw new Error(
