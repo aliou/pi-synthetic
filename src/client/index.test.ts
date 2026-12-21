@@ -237,7 +237,7 @@ describe("SyntheticClient.search", () => {
 });
 
 describe("SyntheticClient.models", () => {
-  it("always targets the direct Synthetic models endpoint", async () => {
+  it("targets the direct Synthetic models endpoint by default", async () => {
     mockFetchOk({ data: [] });
 
     await new SyntheticClient({
@@ -247,5 +247,30 @@ describe("SyntheticClient.models", () => {
 
     const calls = vi.mocked(globalThis.fetch).mock.calls;
     expect(calls[0][0]).toBe("https://api.synthetic.new/openai/v1/models");
+  });
+
+  it("targets the direct endpoint when baseUrl lacks the catalog opt-in", async () => {
+    mockFetchOk({ data: [] });
+
+    await new SyntheticClient({
+      baseUrl: "https://proxy.example.com/synthetic/",
+    }).models();
+
+    const calls = vi.mocked(globalThis.fetch).mock.calls;
+    expect(calls[0][0]).toBe("https://api.synthetic.new/openai/v1/models");
+  });
+
+  it("routes through baseUrl/openai/v1/models with the catalog opt-in", async () => {
+    mockFetchOk({ data: [] });
+
+    await new SyntheticClient({
+      baseUrl: "https://proxy.example.com/synthetic/",
+      proxyModelCatalog: true,
+    }).models();
+
+    const calls = vi.mocked(globalThis.fetch).mock.calls;
+    expect(calls[0][0]).toBe(
+      "https://proxy.example.com/synthetic/openai/v1/models",
+    );
   });
 });

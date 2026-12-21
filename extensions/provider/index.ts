@@ -59,6 +59,7 @@ const SYNTHETIC_TIMEOUT_PATTERN = /408 status code/i;
 
 export function registerSyntheticProvider(pi: ExtensionAPI): void {
   const staticModels = buildSyntheticProviderModels();
+  const config = configLoader.getConfig();
 
   pi.registerProvider(
     createSyntheticProvider(
@@ -67,8 +68,10 @@ export function registerSyntheticProvider(pi: ExtensionAPI): void {
       buildSyntheticProviderModelsFromApi,
       buildSyntheticProviderModelsFromStore,
       {
-        api: configLoader.getConfig().api,
-        fastModels: configLoader.getConfig().fastModels,
+        api: config.api,
+        fastModels: config.fastModels,
+        baseUrl: config.baseUrl,
+        proxyModelCatalog: config.proxyModelCatalog,
         // pi's extension loader resolves pi-ai/compat to its bundled view;
         // the lazy subpaths in src/ are not aliased and fail to resolve.
         openAiUpstream: openAICompletionsApi(),
@@ -84,7 +87,7 @@ export default async function (pi: ExtensionAPI) {
   await seedSyntheticConfigIfMissing();
 
   const initialConfig = configLoader.getConfig();
-  let utilityApiProxyUrl = initialConfig.proxyUrl;
+  let utilityApiProxyUrl = initialConfig.baseUrl;
   let utilityApiProxyRequiresAuth = initialConfig.proxyRequiresAuth;
   const quotaStore = new QuotaStore();
   let getApiKey: (() => Promise<string | undefined>) | undefined;
@@ -97,11 +100,11 @@ export default async function (pi: ExtensionAPI) {
     const config = (data as SyntheticConfigUpdatedPayload).config;
 
     if (
-      config.proxyUrl !== utilityApiProxyUrl ||
+      config.baseUrl !== utilityApiProxyUrl ||
       config.proxyRequiresAuth !== utilityApiProxyRequiresAuth
     ) {
       quotaStore.clear();
-      utilityApiProxyUrl = config.proxyUrl;
+      utilityApiProxyUrl = config.baseUrl;
       utilityApiProxyRequiresAuth = config.proxyRequiresAuth;
     }
   });
@@ -119,8 +122,12 @@ export default async function (pi: ExtensionAPI) {
 
   async function fetchQuotasFromAuth(): Promise<QuotasResponse | undefined> {
     const config = configLoader.getConfig();
-    const clientOptions = await resolveSyntheticClientOptions(config, () =>
-      getApiKey ? getApiKey() : Promise.resolve(undefined),
+    const clientOptions = await resolveSyntheticClientOptions(
+      {
+        proxyUrl: config.baseUrl,
+        proxyRequiresAuth: config.proxyRequiresAuth,
+      },
+      () => (getApiKey ? getApiKey() : Promise.resolve(undefined)),
     );
     if (!clientOptions) return undefined;
 

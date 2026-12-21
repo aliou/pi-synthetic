@@ -34,8 +34,11 @@ export interface SyntheticConfig {
   quotasCommand?: boolean;
   usageStatus?: boolean;
   quotaWarnings?: boolean;
-  proxyUrl?: string;
+  /** Common API root. Chat, quotas, and search derive their endpoints from it. Changes require a reload. */
+  baseUrl?: string;
   proxyRequiresAuth?: boolean;
+  /** Route model-catalog refresh through baseUrl/openai/v1/models. Requires baseUrl. Changes require a reload. */
+  proxyModelCatalog?: boolean;
 }
 
 export interface ResolvedSyntheticConfig {
@@ -46,8 +49,9 @@ export interface ResolvedSyntheticConfig {
   quotasCommand: boolean;
   usageStatus: boolean;
   quotaWarnings: boolean;
-  proxyUrl: string;
+  baseUrl: string;
   proxyRequiresAuth: boolean;
+  proxyModelCatalog: boolean;
 }
 
 export const SYNTHETIC_FAST_TOGGLE_EVENT = "synthetic:fast:toggle" as const;
