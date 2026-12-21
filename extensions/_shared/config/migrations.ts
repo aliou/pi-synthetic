@@ -21,3 +21,25 @@ export const removeSubBarIntegrationMigration: Migration<PreRemovalSyntheticConf
       return rest;
     },
   };
+
+interface PreRenameSyntheticConfig {
+  [key: string]: unknown;
+  proxyUrl?: string;
+  baseUrl?: string;
+}
+
+export const renameProxyUrlToBaseUrlMigration: Migration<PreRenameSyntheticConfig> =
+  {
+    name: "rename-proxy-url-to-base-url",
+    version: "0.33.0",
+    shouldRun: (config) => config.proxyUrl !== undefined,
+    message:
+      "[synthetic] proxyUrl was renamed to baseUrl. Your configured URL was kept.",
+    run: (config) => {
+      if (config.proxyUrl === undefined) return config;
+
+      const { proxyUrl, ...rest } = config;
+      if (rest.baseUrl === undefined) rest.baseUrl = proxyUrl;
+      return rest;
+    },
+  };

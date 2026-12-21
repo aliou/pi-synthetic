@@ -158,7 +158,7 @@ it.each([false, true])(
     await writeFile(
       resolve(directory, "agent/extensions/synthetic.json"),
       JSON.stringify({
-        proxyUrl: globalProxy,
+        baseUrl: globalProxy,
         quotasCommand: initiallyEnabled,
       }),
     );
@@ -211,7 +211,7 @@ it.each([false, true])(
       await store.save("global", {
         ...store.getRawConfig("global"),
         quotasCommand: enabled,
-        proxyUrl: localProxy,
+        baseUrl: localProxy,
         proxyRequiresAuth: false,
       });
       await save(context);
@@ -253,7 +253,7 @@ it("seeds global defaults without applying the project file", async () => {
     "utf8",
   );
   const projectFile = await readFile(localPath, "utf8");
-  expect(JSON.parse(globalFile).proxyUrl).toBe("");
+  expect(JSON.parse(globalFile).baseUrl).toBe("");
   expect(projectFile).toBe(localConfig);
 });
 
@@ -285,12 +285,12 @@ it("uses connection updates without sharing the settings loader", async () => {
   runtime.pi.events.emit("synthetic:config:updated", {
     config: {
       ...configLoader.getConfig(),
-      proxyUrl: localProxy,
+      baseUrl: localProxy,
       proxyRequiresAuth: false,
     },
   });
   await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(2));
-  expect(configLoader.getConfig().proxyUrl).toBe(globalProxy);
+  expect(configLoader.getConfig().baseUrl).toBe(globalProxy);
   expect(vi.mocked(fetch).mock.calls[1]?.[0]).toBe(`${localProxy}/v2/quotas`);
   expect(
     new Headers(vi.mocked(fetch).mock.calls[1]?.[1]?.headers).has(
@@ -308,7 +308,7 @@ describe.each(Object.entries(extensions))(
       async (trusted) => {
         const runtime = createRuntime(trusted);
         await extension(runtime.pi as unknown as ExtensionAPI);
-        const setupProxy = configLoader.getConfig().proxyUrl;
+        const setupBaseUrl = configLoader.getConfig().baseUrl;
         const setupFile = await readFile(localPath, "utf8");
 
         await runtime.emit("session_start");
@@ -348,9 +348,9 @@ describe.each(Object.entries(extensions))(
             `${trusted ? localProxy : globalProxy}/v2/search`,
           );
         }
-        expect(setupProxy).toBe(globalProxy);
+        expect(setupBaseUrl).toBe(globalProxy);
         expect(setupFile).toBe(localConfig);
-        expect(configLoader.getConfig().proxyUrl).toBe(
+        expect(configLoader.getConfig().baseUrl).toBe(
           trusted ? localProxy : globalProxy,
         );
         if (entrypoint === "command-quotas") {

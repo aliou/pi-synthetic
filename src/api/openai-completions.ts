@@ -5,6 +5,7 @@ import type {
   ProviderStreams,
   TranscriptContext,
 } from "@earendil-works/pi-ai";
+import { syntheticUtilityApiUrl } from "../client/utility-api";
 import {
   SYNTHETIC_BASE_URL,
   SYNTHETIC_PROVIDER_ID,
@@ -17,12 +18,16 @@ export { SYNTHETIC_BASE_URL };
 
 export function toOpenAiCompletionsModels(
   models: SyntheticModel[],
+  baseUrl?: string,
 ): Model<"openai-completions">[] {
+  const chatBaseUrl = baseUrl
+    ? syntheticUtilityApiUrl(baseUrl, "/openai/v1")
+    : SYNTHETIC_BASE_URL;
   return models.map((model) => ({
     ...model,
     api: "openai-completions",
     provider: SYNTHETIC_PROVIDER_ID,
-    baseUrl: SYNTHETIC_BASE_URL,
+    baseUrl: chatBaseUrl,
     headers: SYNTHETIC_REQUEST_HEADERS,
   }));
 }
@@ -60,6 +65,8 @@ function normalizeReasoningReplay(
 export function createOpenAiCompletionsApi(options?: {
   upstream?: ProviderStreams;
   streamSimple?: AnyStreamSimple;
+  /** Common API root; chat derives /openai/v1 from it. */
+  baseUrl?: string;
 }): SyntheticApiHandler {
   if (!options?.upstream) {
     throw new Error(
@@ -68,7 +75,8 @@ export function createOpenAiCompletionsApi(options?: {
   }
   const streams = options.upstream;
   return {
-    stampModels: toOpenAiCompletionsModels,
+    stampModels: (models) =>
+      toOpenAiCompletionsModels(models, options?.baseUrl),
     stream: (model, context, streamOptions) =>
       streams.stream(
         model,

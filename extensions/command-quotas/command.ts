@@ -2,8 +2,8 @@ import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import {
   resolveSyntheticClientOptions,
   SyntheticClient,
-  type SyntheticUtilityApiConfig,
 } from "../../src/client";
+import type { SyntheticConfig } from "../../src/config";
 import {
   SYNTHETIC_CONFIG_UPDATED_EVENT,
   type SyntheticConfigUpdatedPayload,
@@ -15,10 +15,16 @@ const MISSING_AUTH_MESSAGE =
   "Synthetic quotas requires a Synthetic subscription or an unauthenticated proxy. Add credentials to ~/.pi/agent/auth.json, set SYNTHETIC_API_KEY, or disable proxy auth in /synthetic:settings.";
 
 async function buildQuotasClient(
-  config: SyntheticUtilityApiConfig,
+  config: Pick<SyntheticConfig, "baseUrl" | "proxyRequiresAuth">,
   getApiKey: () => Promise<string | undefined>,
 ): Promise<SyntheticClient | undefined> {
-  const options = await resolveSyntheticClientOptions(config, getApiKey);
+  const options = await resolveSyntheticClientOptions(
+    {
+      proxyUrl: config.baseUrl,
+      proxyRequiresAuth: config.proxyRequiresAuth,
+    },
+    getApiKey,
+  );
   if (!options) return undefined;
 
   return new SyntheticClient(options);

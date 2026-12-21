@@ -9,7 +9,10 @@ import type {
   ResolvedSyntheticConfig,
   SyntheticConfig,
 } from "../../../src/config";
-import { removeSubBarIntegrationMigration } from "./migrations";
+import {
+  removeSubBarIntegrationMigration,
+  renameProxyUrlToBaseUrlMigration,
+} from "./migrations";
 
 /** Config schema version. Stamped on disk when config is seeded or migrated. */
 export const SYNTHETIC_CONFIG_VERSION = pkg.version;
@@ -22,12 +25,16 @@ const DEFAULT_CONFIG: ResolvedSyntheticConfig = {
   quotasCommand: true,
   usageStatus: false,
   quotaWarnings: false,
-  proxyUrl: "",
+  baseUrl: "",
   proxyRequiresAuth: true,
+  proxyModelCatalog: false,
 };
 
 // biome-ignore lint/suspicious/noExplicitAny: the migration is typed against its historical pre-removal config shape, which is not assignable to Migration<SyntheticConfig>; the loader applies migrations to the raw on-disk config record
-const migrations: Migration<any>[] = [removeSubBarIntegrationMigration];
+const migrations: Migration<any>[] = [
+  removeSubBarIntegrationMigration,
+  renameProxyUrlToBaseUrlMigration,
+];
 
 const schemaUrl = buildSchemaUrl(pkg.name, pkg.version);
 
