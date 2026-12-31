@@ -1,5 +1,13 @@
 # @aliou/pi-synthetic
 
+## 0.33.0
+
+### Minor Changes
+
+- 2a73f46: - Set one `baseUrl` for chat, quotas, and web search, globally or per trusted project.
+  - Migrate `proxyUrl` settings to `baseUrl` automatically.
+  - Enable `proxyModelCatalog` to route model discovery through `baseUrl`.
+
 ## 0.32.5
 
 ### Patch Changes
