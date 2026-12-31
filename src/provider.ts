@@ -84,6 +84,8 @@ export interface SyntheticProviderOptions {
   openAiStreamSimple?: SyntheticApiHandler["streamSimple"];
   messagesStreamSimple?: SyntheticApiHandler["streamSimple"];
   fastModels?: boolean;
+  baseUrl?: string;
+  proxyModelCatalog?: boolean;
 }
 
 export function createApiHandler(
@@ -95,10 +97,12 @@ export function createApiHandler(
       ? createAnthropicMessagesApi({
           upstream: options?.messagesUpstream,
           streamSimple: options?.messagesStreamSimple,
+          baseUrl: options?.baseUrl,
         })
       : createOpenAiCompletionsApi({
           upstream: options?.openAiUpstream,
           streamSimple: options?.openAiStreamSimple,
+          baseUrl: options?.baseUrl,
         });
   return handler;
 }
@@ -117,9 +121,16 @@ export function createSyntheticProvider(
   let canonicalModels = staticModels;
   const withFastModels = (models: SyntheticModel[]): SyntheticModel[] =>
     options?.fastModels ? [...models, ...buildFastModeModels(models)] : models;
+  const fetchWithRouting: FetchSyntheticApiModels = (apiKey, signal) =>
+    options?.baseUrl
+      ? fetchApiModels(apiKey, signal, {
+          baseUrl: options.baseUrl,
+          proxyModelCatalog: options.proxyModelCatalog,
+        })
+      : fetchApiModels(apiKey, signal);
   const refreshCatalog = createSyntheticRefreshModels(
     staticModels,
-    fetchApiModels,
+    fetchWithRouting,
     buildFromApi,
     buildFromStore,
   );

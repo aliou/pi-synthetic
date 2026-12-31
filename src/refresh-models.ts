@@ -17,16 +17,27 @@ import type {
 
 export const MODEL_STORE_TTL_MS = 4 * 60 * 60 * 1000;
 
+export interface FetchSyntheticApiModelsOptions {
+  baseUrl?: string;
+  proxyModelCatalog?: boolean;
+}
+
 export type FetchSyntheticApiModels = (
   apiKey: string | undefined,
   signal?: AbortSignal,
+  options?: FetchSyntheticApiModelsOptions,
 ) => Promise<readonly SyntheticApiModel[]>;
 
 export const fetchSyntheticApiModels: FetchSyntheticApiModels = async (
   apiKey,
   signal,
+  options,
 ) => {
-  const client = new SyntheticClient({ apiKey });
+  const client = new SyntheticClient({
+    apiKey,
+    baseUrl: options?.baseUrl,
+    proxyModelCatalog: options?.proxyModelCatalog,
+  });
   const result = await client.models({ signal });
   return result.data ?? [];
 };

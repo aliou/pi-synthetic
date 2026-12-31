@@ -28,11 +28,16 @@
         "quotaWarnings": {
           "type": "boolean"
         },
-        "proxyUrl": {
-          "type": "string"
+        "baseUrl": {
+          "type": "string",
+          "description": "Common API root. Chat, quotas, and search derive their endpoints from it. Changes require a reload."
         },
         "proxyRequiresAuth": {
           "type": "boolean"
+        },
+        "proxyModelCatalog": {
+          "type": "boolean",
+          "description": "Route model-catalog refresh through baseUrl/openai/v1/models. Requires baseUrl. Changes require a reload."
         },
         "$schema": {
           "type": "string"

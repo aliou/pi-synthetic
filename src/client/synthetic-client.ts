@@ -21,11 +21,15 @@ export class SyntheticClient {
   private readonly apiKey: string | undefined;
   private readonly proxyUrl: string | undefined;
   private readonly requiresAuth: boolean;
+  private readonly baseUrl: string | undefined;
+  private readonly proxyModelCatalog: boolean;
 
   constructor(options: SyntheticClientOptions = {}) {
     this.apiKey = options.apiKey;
     this.proxyUrl = options.proxyUrl;
     this.requiresAuth = options.requiresAuth ?? true;
+    this.baseUrl = options.baseUrl;
+    this.proxyModelCatalog = options.proxyModelCatalog ?? false;
   }
 
   private resolveBaseUrl(): string {
@@ -137,7 +141,9 @@ export class SyntheticClient {
     try {
       const response = await fetch(
         syntheticUtilityApiUrl(
-          DEFAULT_SYNTHETIC_API_BASE_URL,
+          this.baseUrl && this.proxyModelCatalog
+            ? this.baseUrl
+            : DEFAULT_SYNTHETIC_API_BASE_URL,
           "/openai/v1/models",
         ),
         {

@@ -9,6 +9,8 @@ export interface SyntheticClientOptions {
   apiKey?: string;
   proxyUrl?: string;
   requiresAuth?: boolean;
+  baseUrl?: string;
+  proxyModelCatalog?: boolean;
 }
 
 export interface SyntheticClientRequestOptions {
