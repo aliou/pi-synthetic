@@ -232,6 +232,51 @@ it.each([false, true])(
   },
 );
 
+it.each([
+  {
+    trusted: true,
+    baseUrl: localProxy,
+    chatRoot: localProxy,
+    catalogRoot: localProxy,
+  },
+  {
+    trusted: true,
+    baseUrl: undefined,
+    chatRoot: globalProxy,
+    catalogRoot: globalProxy,
+  },
+  {
+    trusted: false,
+    baseUrl: localProxy,
+    chatRoot: globalProxy,
+    catalogRoot: DEFAULT_SYNTHETIC_API_BASE_URL,
+  },
+])(
+  "routes chat and catalog when trusted=$trusted and project baseUrl=$baseUrl",
+  async ({ trusted, baseUrl, chatRoot, catalogRoot }) => {
+    await writeFile(
+      localPath,
+      JSON.stringify({ baseUrl, proxyModelCatalog: true }),
+    );
+    const runtime = createRuntime(trusted);
+    await provider(runtime.pi as unknown as ExtensionAPI);
+    await runtime.emit("session_start");
+
+    const registered = runtime.pi.registerProvider.mock.lastCall?.[0];
+    expect(registered?.getModels()[0]?.baseUrl).toBe(`${chatRoot}/openai/v1`);
+    await registered?.refreshModels?.({
+      allowNetwork: true,
+      signal: new AbortController().signal,
+      publish: async () => true,
+    });
+    expect(fetch).toHaveBeenCalledWith(
+      `${catalogRoot}/openai/v1/models`,
+      expect.anything(),
+    );
+    await runtime.emit("session_shutdown");
+  },
+);
+
 it("uses the default API without a global proxy in an untrusted project", async () => {
   await rm(resolve(directory, "agent/extensions/synthetic.json"));
   const runtime = createRuntime(false);

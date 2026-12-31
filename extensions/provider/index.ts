@@ -94,7 +94,7 @@ export default async function (pi: ExtensionAPI) {
   let currentSyntheticModel: Model<string> | undefined;
 
   registerSyntheticProvider(pi);
-  let registeredApi = initialConfig.api;
+  let registeredConfig = initialConfig;
 
   pi.events.on(SYNTHETIC_CONFIG_UPDATED_EVENT, (data: unknown) => {
     const config = (data as SyntheticConfigUpdatedPayload).config;
@@ -244,9 +244,13 @@ export default async function (pi: ExtensionAPI) {
   pi.on("session_start", async (_event, ctx) => {
     notifySyntheticConfigMessages(ctx);
     const config = configLoader.getConfig();
-    if (config.api !== registeredApi) {
+    if (
+      config.api !== registeredConfig.api ||
+      config.baseUrl !== registeredConfig.baseUrl ||
+      config.proxyModelCatalog !== registeredConfig.proxyModelCatalog
+    ) {
       registerSyntheticProvider(pi);
-      registeredApi = config.api;
+      registeredConfig = config;
     }
     loadedFeatures.clear();
     quotaStore.clear();
